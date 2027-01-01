@@ -1,0 +1,27 @@
+name: Buscar version de Outpace
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Actualizar version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(gh api repos/outpace-stream/outpace-engine/releases/latest --jq .tag_name)
+          V=${V#v}
+          echo "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'
+          docker manifest inspect ghcr.io/outpace-stream/outpace-engine:$V > /dev/null
+          sed -i "s/^version: .*/version: \"$V\"/" outpace_engine/config.yaml
+          sed -i "s/outpace-engine:.*/outpace-engine:$V/" outpace_engine/Dockerfile
+          git diff --quiet && exit 0
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git commit -am "Outpace $V"
+          git push
