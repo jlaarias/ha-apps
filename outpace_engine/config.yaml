@@ -1,0 +1,17 @@
+name: "Outpace Engine"
+version: "1.7.0"
+slug: "outpace_engine"
+description: "Motor Ace Stream en modo solo descarga"
+url: "https://github.com/outpace-stream/outpace-engine"
+arch: [amd64]
+environment:
+  OUTPACE_ENABLE_INBOUND: "0"
+  OUTPACE_ENABLE_SEEDING: "0"
+  OUTPACE_ENABLE_PORT_MAPPING: "0"
+  OUTPACE_BIND: "0.0.0.0:6878"
+  OUTPACE_RTMP_BIND: "127.0.0.1:1935"
+ports:
+  6878/tcp: null
+map:
+  - type: data
+    path: /var/lib/outpace
